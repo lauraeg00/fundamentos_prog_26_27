@@ -21,7 +21,8 @@ print(frutas)
 # Eliminar un elemento
 frutas.remove('naranja') # Elimina la primera ocurrencia del valor
 print(frutas)
-frutas.pop(0) # elimina un valor en concreto
+elemento_eliminado = frutas.pop(0) # elimina un valor en concreto
+print("He eliminado " + elemento_eliminado)
 print(frutas)
 
 # Longitud
