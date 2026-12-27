@@ -1,13 +1,14 @@
 """
 Programa de terminal para gestionar las incripciones a talleres universitarios
 """
+from pathlib import Path
 import random
+
 from faker import Faker
 import pandas as pd
 from rich.console import Console
-from pathlib import Path
+from rich.prompt import Prompt, IntPrompt, Confirm
 from rich.table import Table
-from rich.prompt import Confirm, IntPrompt, Prompt
 
 console = Console()
 
@@ -121,6 +122,7 @@ def eliminar_inscripcion (datos, identificador):
     if datos.empty or identificador not in datos["id"].values:
         console.print(f"[bold yellow]No existe ninguna inscripción con el ID {identificador}.[/bold yellow]")
         return datos.copy()
+
     datos_restantes = datos[datos["id"] != identificador].copy()
     console.print(f"[bold green]Inscripción con ID {identificador} eliminada.[/bold green]")
     return datos_restantes
@@ -146,7 +148,7 @@ def mostrar_menu():
 def main():
     if RUTA_CSV.exists():
         datos_cargados = cargar_datos(RUTA_CSV)
-        datos = cargar_datos if datos_cargados is not None else generar_inscripciones(5)
+        datos = datos_cargados if datos_cargados is not None else generar_inscripciones(5)
     else:
         datos = generar_inscripciones(5)
         guardar_datos(datos, RUTA_CSV)
@@ -172,7 +174,11 @@ def main():
                 "¿Recuperar datos desde el CSV? Se perderán los cambios no guardados en memoria."
             )
             if confirmar:
-                datos = cargar_datos(RUTA_CSV)
+                datos_csv = cargar_datos(RUTA_CSV)
+                if datos_csv is not None:
+                    datos = datos_csv
+                else:
+                    console.print("[bold red]No se pudo recuperar el CSV. Se conservarán los datos actuales.[/bold red]")
             else:
                 console.print("[bold yellow]Recuperar inscripción cancelada.Se conservan los datos actuales[/bold yellow]")
         elif opción == 0:
