@@ -53,13 +53,13 @@ def cargar_datos(ruta):
             return None
         if not datos.empty:
             datos["id"] = datos["id"].astype(int)
-            return datos
+        return datos
     except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError, ValueError) as error:
         console.print(f"[bold red]Error al leer el archivo CSV[/bold red] {error}")
         return None
 
 # Muestra las inscripciones en una tabla Rich o avisa si está vacía.
-def mostrar_inscripciones (datos):
+def mostrar_inscripciones(datos):
     if datos.empty:
         console.print("[bold yellow]No hay inscripciones registradas.[/bold yellow]")
         return
@@ -81,13 +81,13 @@ def mostrar_inscripciones (datos):
     console.print(f"Total de registros mostrados {len(datos)}")
 
 # Devuelve un DataFame filtrado por taller sin modificar el original.
-def filtrar_por_taller (datos, taller):
+def filtrar_por_taller(datos, taller):
     if datos.empty:
         return datos.copy()
     return datos[datos["taller"] == taller].copy()
 
 # Solicitamos nombre, correo y taller, se asigna ID y devuelve DataFrame actualizado.
-def añadir_inscripciones(datos):
+def anadir_inscripciones(datos):
     while True:
         nombre = Prompt.ask("Introduce tu nombre y apellidos").strip()
         if nombre:
@@ -118,7 +118,7 @@ def añadir_inscripciones(datos):
     return datos_actualizados
 
 # Eliminamos la inscripción con el ID indicado sin renumerar los demás.
-def eliminar_inscripcion (datos, identificador):
+def eliminar_inscripcion(datos, identificador):
     if datos.empty or identificador not in datos["id"].values:
         console.print(f"[bold yellow]No existe ninguna inscripción con el ID {identificador}.[/bold yellow]")
         return datos.copy()
@@ -154,22 +154,22 @@ def main():
         guardar_datos(datos, RUTA_CSV)
 
     while True:
-        opción = mostrar_menu()
+        opcion = mostrar_menu()
 
-        if opción == 1:
+        if opcion == 1:
             mostrar_inscripciones(datos)
-        elif opción == 2:
-            datos = añadir_inscripciones(datos)
-        elif opción == 3:
+        elif opcion == 2:
+            datos = anadir_inscripciones(datos)
+        elif opcion == 3:
             taller = Prompt.ask("Taller", choices=TALLERES_VALIDOS)
             filtradas = filtrar_por_taller(datos, taller)
             mostrar_inscripciones(filtradas)
-        elif opción == 4:
+        elif opcion == 4:
             identificador = IntPrompt.ask("Introduce el ID de la inscripción a dar de baja.")
             datos = eliminar_inscripcion(datos, identificador)
-        elif opción == 5:
+        elif opcion == 5:
             guardar_datos(datos, RUTA_CSV)
-        elif opción == 6:
+        elif opcion == 6:
             confirmar = Confirm.ask(
                 "¿Recuperar datos desde el CSV? Se perderán los cambios no guardados en memoria."
             )
@@ -181,7 +181,7 @@ def main():
                     console.print("[bold red]No se pudo recuperar el CSV. Se conservarán los datos actuales.[/bold red]")
             else:
                 console.print("[bold yellow]Recuperar inscripción cancelada.Se conservan los datos actuales[/bold yellow]")
-        elif opción == 0:
+        elif opcion == 0:
             guardar_al_salir = Confirm.ask("¿Deseas guardar los datos antes de salir?")
             if guardar_al_salir:
                 if guardar_datos(datos, RUTA_CSV):
